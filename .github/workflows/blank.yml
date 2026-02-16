@@ -1,0 +1,54 @@
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+
+// Normalize helper function
+function normalizeAddress(address) {
+  return address
+    .toLowerCase()
+    .replace(/\./g, "")
+    .replace(/,/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Address → Phone mapping
+const addressMapping = {
+  "164 finch street glen iris": "+61481275773",
+  "123 smith st fitzroy": "+61481275773",
+  "8 coppin court cape schanck": "+61481275773"
+};
+
+app.post("/lookup", (req, res) => {
+  const { address } = req.body;
+
+  if (!address) {
+    return res.status(400).json({
+      success: false,
+      message: "Address is required"
+    });
+  }
+
+  const normalized = normalizeAddress(address);
+
+  const phone = addressMapping[normalized];
+
+  if (!phone) {
+    return res.status(404).json({
+      success: false,
+      message: "Address not found"
+    });
+  }
+
+  return res.json({
+    success: true,
+    transfer_number: phone
+  });
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Lookup server running on port ${PORT}`);
+});
